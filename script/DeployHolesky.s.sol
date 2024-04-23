@@ -8,6 +8,8 @@ import { DeployBase } from "./DeployBase.s.sol";
 contract DeployHolesky is DeployBase {
     constructor()
         DeployBase(
+            // name
+            "holesky",
             // chainId
             17000,
             // secondsPerSlot
