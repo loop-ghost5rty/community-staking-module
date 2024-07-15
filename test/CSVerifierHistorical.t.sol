@@ -17,6 +17,14 @@ import { Slot } from "../src/lib/Types.sol";
 
 import { Stub } from "./helpers/mocks/Stub.sol";
 
+function dec(Slot self) pure returns (Slot slot) {
+    assembly ("memory-safe") {
+        slot := sub(self, 1)
+    }
+}
+
+using { dec } for Slot;
+
 contract CSVerifierHistoricalTest is Test {
     using stdJson for string;
 
@@ -43,9 +51,12 @@ contract CSVerifierHistoricalTest is Test {
             module: address(module),
             slotsPerEpoch: 32,
             gIHistoricalSummaries: pack(0x3b, 0),
-            gIFirstWithdrawal: pack(0xe1c0, 4),
-            gIFirstValidator: pack(0x560000000000, 40),
-            firstSupportedSlot: Slot.wrap(100_500) // Any value less than the slots from the fixtures.
+            gIFirstWithdrawalPrev: pack(0xe1c0, 4),
+            gIFirstWithdrawalCurr: pack(0xe1c0, 4),
+            gIFirstValidatorPrev: pack(0x560000000000, 40),
+            gIFirstValidatorCurr: pack(0x560000000000, 40),
+            firstSupportedSlot: Slot.wrap(100_500), // Any value less than the slots from the fixtures.
+            pivotSlot: Slot.wrap(100_500)
         });
     }
 
@@ -78,9 +89,7 @@ contract CSVerifierHistoricalTest is Test {
         _get_fixture();
         _setMocksWithdrawal(fixture);
 
-        fixture.beaconBlock.header.slot =
-            verifier.FIRST_SUPPORTED_SLOT().unwrap() -
-            1;
+        fixture.beaconBlock.header.slot = verifier.FIRST_SUPPORTED_SLOT().dec();
 
         vm.expectRevert(
             abi.encodeWithSelector(
@@ -105,9 +114,7 @@ contract CSVerifierHistoricalTest is Test {
         _get_fixture();
         _setMocksWithdrawal(fixture);
 
-        fixture.oldBlock.header.slot =
-            verifier.FIRST_SUPPORTED_SLOT().unwrap() -
-            1;
+        fixture.oldBlock.header.slot = verifier.FIRST_SUPPORTED_SLOT().dec();
 
         vm.expectRevert(
             abi.encodeWithSelector(
